@@ -395,7 +395,7 @@ public sealed class Prefab : IDictionary<int3, PrefabSegment>, ICloneable
     /// <param name="idOffsetAddition">Added to blocks, if the block's id is >= <paramref name="idOffset"/>.</param>
     /// <param name="clone">If true clones Blocks, Settings and Connections; else the values are assigned directly and the prefabs in <paramref name="rawPrefabs"/> shouldn't be used anymore.</param>
     /// <returns>The converted <see cref="PrefabSegment"/>.</returns>
-    public static unsafe Prefab FromRaw(ushort id, IEnumerable<RawPrefab> rawPrefabs, ushort idOffset, short idOffsetAddition, bool clone = true)
+    public static Prefab FromRaw(ushort id, IEnumerable<RawPrefab> rawPrefabs, ushort idOffset, short idOffsetAddition, bool clone = true)
     {
         ThrowIfNull(rawPrefabs, nameof(rawPrefabs));
 
@@ -557,7 +557,7 @@ public sealed class Prefab : IDictionary<int3, PrefabSegment>, ICloneable
                     groupId: Id,
                     posInGroup: (byte3)posInGroup,
                     voxels: voxels,
-                    blocks: Blocks is null ? null : clone ? Blocks.Array.Clone() : Blocks.Array,
+                    blocks: Blocks is null ? null : GetArray(Blocks, clone),
                     settings: clone && Settings is not null ? [.. Settings.Values.SelectMany(list => list)] : Settings?.Values.SelectMany(list => list).ToList(),
                     connections: clone && Connections is not null ? [.. Connections] : Connections)
                 : new RawPrefab(
@@ -580,6 +580,14 @@ public sealed class Prefab : IDictionary<int3, PrefabSegment>, ICloneable
                     connections: null);
 
             i++;
+        }
+
+        static Array3D<ushort> GetArray(BlockData data, bool clone)
+        {
+            // fancade creates an evironment for the block when it's inner size >0, even when there are no blocks
+            return data.Size == int3.Zero && data.Capacity != int3.Zero
+                ? new Array3D<ushort>(int3.Zero)
+                : clone ? data.Array.Clone() : data.Array;
         }
     }
 

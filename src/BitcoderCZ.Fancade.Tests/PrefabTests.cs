@@ -112,4 +112,53 @@ public class PrefabTests
             await Assert.That(prefab[new int3(0, 0, 0)].PosInPrefab).IsEqualTo(new int3(0, 0, 0));
         }
     }
+
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task ToRaw_EmptyBlocksWithNonZeroCapacity_ReturnsZeroSize(bool clone)
+    {
+        Prefab prefab = CreatePrefab(1, 1);
+
+        await Assert.That(prefab.Blocks.Size).IsEqualTo(int3.Zero);
+        await Assert.That(prefab.Blocks.Capacity).IsNotEqualTo(int3.Zero);
+
+        var raw = prefab.ToRaw(clone).Single();
+
+        await Assert.That(raw.Blocks).IsNotNull();
+        await Assert.That(raw.Blocks!.Size).IsEqualTo(int3.Zero);
+    }
+
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task ToRaw_ClearedBlocksWithNonZeroCapacity_ReturnsZeroSize(bool clone)
+    {
+        Prefab prefab = CreatePrefab(1, 1);
+        prefab.Blocks.SetBlock(new int3(1, 1, 1), 42);
+        prefab.Blocks.Clear(resize: false);
+
+        await Assert.That(prefab.Blocks.Size).IsEqualTo(int3.Zero);
+        await Assert.That(prefab.Blocks.Capacity).IsNotEqualTo(int3.Zero);
+
+        var raw = prefab.ToRaw(clone).Single();
+
+        await Assert.That(raw.Blocks).IsNotNull();
+        await Assert.That(raw.Blocks!.Size).IsEqualTo(int3.Zero);
+    }
+
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task ToRaw_NonEmptyBlocks_PreservesBlocksAndSize(bool clone)
+    {
+        Prefab prefab = CreatePrefab(1, 1);
+        prefab.Blocks.SetBlock(new int3(1, 2, 3), 42);
+
+        var raw = prefab.ToRaw(clone).Single();
+
+        await Assert.That(raw.Blocks).IsNotNull();
+        await Assert.That(raw.Blocks!.Size).IsEqualTo(new int3(2, 3, 4));
+        await Assert.That(raw.Blocks.Get(new int3(1, 2, 3))).IsEqualTo((ushort)42);
+    }
 }
