@@ -160,7 +160,7 @@ public sealed partial class CodeWriter
     /// <summary>
     /// Writes the <see cref="StockBlocks.Game.SetCamera"/> block.
     /// </summary>
-    /// <param name="perpective">If <see langword="true"/>, the camera will be in perspective mode; otherwise, it will be in orthographic mode.</param>
+    /// <param name="perspective">If <see langword="true"/>, the camera will be in perspective mode; otherwise, it will be in orthographic mode.</param>
     /// <param name="position">The new position of the camera.</param>
     /// <param name="rotation">The new rotation of the camera.</param>
     /// <param name="range">
@@ -169,11 +169,11 @@ public sealed partial class CodeWriter
     ///     <item>If in perspective mode specifies half of the field of view.</item>
     /// </list>
     /// </param>
-    public void SetCamera(bool perpective, IExpression position, IExpression rotation, IExpression range)
+    public void SetCamera(bool perspective, IExpression position, IExpression rotation, IExpression range)
     {
         var block = _codePlacer.PlaceBlock(StockBlocks.Game.SetCamera);
 
-        _codePlacer.SetSetting(block, 0, (byte)(perpective ? 1 : 0));
+        _codePlacer.SetSetting(block, 0, (byte)(perspective ? 1 : 0));
 
         using (ExpressionBlock())
         {
