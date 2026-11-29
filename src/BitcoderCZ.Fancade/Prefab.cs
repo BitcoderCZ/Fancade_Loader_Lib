@@ -65,7 +65,7 @@ public sealed class Prefab : IDictionary<int3, PrefabSegment>, ICloneable
         Settings = settings?.ToMultiValueDictionary(setting => setting.Position) ?? [];
         Connections = connections ?? [];
 
-        _segments = new(segments.Select(segment =>
+        _segments = [with(segments.Select(segment =>
         {
             // validate
             if (segment.PosInPrefab.X >= MaxSize || segment.PosInPrefab.Y >= MaxSize || segment.PosInPrefab.Z >= MaxSize)
@@ -78,7 +78,7 @@ public sealed class Prefab : IDictionary<int3, PrefabSegment>, ICloneable
             }
 
             return new KeyValuePair<int3, PrefabSegment>(segment.PosInPrefab, segment);
-        }));
+        }))];
 
         CalculateSize();
         ShiftToZero();
@@ -120,7 +120,7 @@ public sealed class Prefab : IDictionary<int3, PrefabSegment>, ICloneable
 
         ushort? id = null;
 
-        _segments = new(segments.Select(segment =>
+        _segments = [with(segments.Select(segment =>
         {
             // validate
             if (segment.PosInPrefab.X >= MaxSize || segment.PosInPrefab.Y >= MaxSize || segment.PosInPrefab.Z >= MaxSize)
@@ -135,7 +135,7 @@ public sealed class Prefab : IDictionary<int3, PrefabSegment>, ICloneable
             id = segment.PrefabId;
 
             return new KeyValuePair<int3, PrefabSegment>(segment.PosInPrefab, segment);
-        }));
+        }))];
 
         _id = id!.Value;
 
@@ -163,8 +163,8 @@ public sealed class Prefab : IDictionary<int3, PrefabSegment>, ICloneable
 
 #pragma warning disable IDE0306 // Simplify collection initialization - no it fucking can't be 
         _segments = deepCopy
-            ? new Dictionary<int3, PrefabSegment>(other._segments.Select(item => new KeyValuePair<int3, PrefabSegment>(item.Key, item.Value.Clone())))
-            : new Dictionary<int3, PrefabSegment>(other._segments);
+            ? [with(other._segments.Select(item => new KeyValuePair<int3, PrefabSegment>(item.Key, item.Value.Clone())))]
+            : [with(other._segments)];
 #pragma warning restore IDE0306
 
         _id = other.Id;
@@ -177,7 +177,7 @@ public sealed class Prefab : IDictionary<int3, PrefabSegment>, ICloneable
         BackgroundColor = other.BackgroundColor;
         Editable = other.Editable;
         Blocks = deepCopy ? other.Blocks.Clone() : other.Blocks;
-        Settings = deepCopy ? new(other.Settings) : other.Settings;
+        Settings = deepCopy ? [with(other.Settings)] : other.Settings;
         Connections = deepCopy ? [.. other.Connections] : other.Connections;
     }
 
